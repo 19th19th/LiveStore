@@ -43,17 +43,37 @@ class ModelSettingStore extends Model {
 	}
 
 	public function getStores($data = array()) {
-		$store_data = $this->cache->get('store');
+		if ($data) {
+			$sql = "SELECT * FROM `" . DB_PREFIX . "store` ORDER BY `url` ASC";
 
-		if (!$store_data) {
-			$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "store ORDER BY url");
+			if (isset($data['start']) || isset($data['limit'])) {
+				if ($data['start'] < 0) {
+					$data['start'] = 0;
+				}
 
-			$store_data = $query->rows;
+				if ($data['limit'] < 1) {
+					$data['limit'] = 20;
+				}
 
-			$this->cache->set('store', $store_data);
+				$sql .= " LIMIT " . (int)$data['start'] . "," . (int)$data['limit'];
+			}
+			
+			$query = $this->db->query($sql);
+
+			return $query->rows;
+		} else {
+			$store_data = $this->cache->get('store');
+
+			if (!$store_data) {
+				$query = $this->db->query("SELECT * FROM " . DB_PREFIX . "store ORDER BY url");
+
+				$store_data = $query->rows;
+
+				$this->cache->set('store', $store_data);
+			}
+
+			return $store_data;
 		}
-
-		return $store_data;
 	}
 
 	public function getTotalStores() {
