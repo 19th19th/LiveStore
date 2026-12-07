@@ -33,7 +33,7 @@ class ControllerSettingStore extends Controller {
 			$url = '';
 
 			if (isset($this->request->get['page'])) {
-				$url .= '&page=' . $this->request->get['page'];
+				$url .= '&page=' . max(1, (int)$this->request->get['page']);
 			}
 
 			$this->response->redirect($this->url->link('setting/store', 'user_token=' . $this->session->data['user_token'] . $url, true));
@@ -61,7 +61,7 @@ class ControllerSettingStore extends Controller {
 			$url = '';
 
 			if (isset($this->request->get['page'])) {
-				$url .= '&page=' . $this->request->get['page'];
+				$url .= '&page=' . max(1, (int)$this->request->get['page']);
 			}
 
 			$this->response->redirect($this->url->link('setting/store', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . $this->request->get['store_id'] . $url, true));
@@ -88,24 +88,25 @@ class ControllerSettingStore extends Controller {
 
 			$this->session->data['success'] = $this->language->get('text_success');
 			
-			$this->response->redirect($this->url->link('setting/store', 'user_token=' . $this->session->data['user_token'], true));
+			$page = isset($this->request->get['page']) ? max(1, (int)$this->request->get['page']) : 1;
+			$limit = (int)$this->config->get('config_limit_admin');
+			$limit = $limit > 0 ? $limit : 20;
+			$page = min($page, (int)ceil((1 + (int)$this->model_setting_store->getTotalStores()) / $limit));
+
+			$this->response->redirect($this->url->link('setting/store', 'user_token=' . $this->session->data['user_token'] . '&page=' . $page, true));
 		}
 
 		$this->getList();
 	}
 
 	protected function getList() {
-		if (isset($this->request->get['page'])) {
-			$page = (int)$this->request->get['page'];
-		} else {
-			$page = 1;
-		}
+		$limit = (int)$this->config->get('config_limit_admin');
+		$limit = $limit > 0 ? $limit : 20;
+		$store_total = 1 + (int)$this->model_setting_store->getTotalStores();
+		$page = isset($this->request->get['page']) ? max(1, (int)$this->request->get['page']) : 1;
+		$page = min($page, (int)ceil($store_total / $limit));
 
-		$url = '';
-
-		if (isset($this->request->get['page'])) {
-			$url .= '&page=' . $this->request->get['page'];
-		}
+		$url = '&page=' . $page;
 
 		$data['breadcrumbs'] = array();
 
@@ -122,8 +123,6 @@ class ControllerSettingStore extends Controller {
 		$data['add'] = $this->url->link('setting/store/add', 'user_token=' . $this->session->data['user_token'] . $url, true);
 		$data['delete'] = $this->url->link('setting/store/delete', 'user_token=' . $this->session->data['user_token'] . $url, true);
 
-		$store_total = 1;
-
 		$data['stores'] = array();
 
 		if ($page == 1) {
@@ -135,16 +134,12 @@ class ControllerSettingStore extends Controller {
 			);
 		}
 
-		$limit = $this->config->get('config_limit_admin');
-
 		$filter_data = array(
-			'start' => ($page - 1) * $limit,
-			'limit' => $limit
+			'start' => max(0, ($page - 1) * $limit - 1),
+			'limit' => $page == 1 ? $limit - 1 : $limit
 		);
 
-		$store_total = $this->model_setting_store->getTotalStores();
-
-		$results = $this->model_setting_store->getStores($filter_data);
+		$results = $filter_data['limit'] > 0 ? $this->model_setting_store->getStores($filter_data) : array();
 
 		foreach ($results as $result) {
 			$data['stores'][] = array(
@@ -252,7 +247,7 @@ class ControllerSettingStore extends Controller {
 		$url = '';
 
 		if (isset($this->request->get['page'])) {
-			$url .= '&page=' . $this->request->get['page'];
+			$url .= '&page=' . max(1, (int)$this->request->get['page']);
 		}
 
 		$data['breadcrumbs'] = array();
