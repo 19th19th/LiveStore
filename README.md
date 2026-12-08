@@ -3,15 +3,15 @@
 <p align="center"><strong>Бесплатная CMS для интернет-магазинов на базе OpenCart 3</strong></p>
 
 <p align="center">
-  <a href="https://liveopencart.ru/news_site/opencart/"><img alt="Стабильная версия 3.0.4.5" src="https://img.shields.io/badge/Stable-3.0.4.5-58AE43"></a>
-  <a href="https://github.com/19th19th/LiveStore/tree/3.0.4.6"><img alt="В разработке 3.0.4.6" src="https://img.shields.io/badge/Dev-3.0.4.6-orange"></a>
-  <img alt="PHP 7.3–8.3" src="https://img.shields.io/badge/PHP-7.3%20%E2%80%93%208.3-777BB3">
+  <a href="https://github.com/19th19th/LiveStore/tree/3.0.4.6"><img alt="Стабильная версия 3.0.4.6" src="https://img.shields.io/badge/Stable-3.0.4.6-58AE43"></a>
+  <a href="https://github.com/19th19th/LiveStore/tree/3.0.4.7"><img alt="В разработке 3.0.4.7" src="https://img.shields.io/badge/Dev-3.0.4.7-orange"></a>
+  <img alt="PHP 7.3–8.4" src="https://img.shields.io/badge/PHP-7.3%20%E2%80%93%208.4-777BB3">
   <a href="https://github.com/19th19th/LiveStore/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/19th19th/LiveStore"></a>
   <a href="https://github.com/19th19th/LiveStore/network/members"><img alt="GitHub forks" src="https://img.shields.io/github/forks/19th19th/LiveStore"></a>
 </p>
 
 <p align="center">
-  <a href="https://liveopencart.ru/news_site/opencart/"><strong>Скачать ЛайвСтор</strong></a> ·
+  <a href="https://github.com/19th19th/LiveStore/archive/refs/heads/3.0.4.6.zip"><strong>Скачать ЛайвСтор 3.0.4.6</strong></a> ·
   <a href="https://лайвстор.рф/">Демо магазина</a> ·
   <a href="https://лайвстор.рф/admin/">Демо админки</a> ·
   <a href="https://liveopencart.ru/docs-opencart3/">Документация</a> ·
@@ -54,22 +54,22 @@
 
 ## Версии
 
-- [3.0.4.5](https://github.com/19th19th/LiveStore/tree/3.0.4.5) — стабильная версия от 14.09.2026, рекомендуется для рабочих магазинов.
-- [main](https://github.com/19th19th/LiveStore/tree/main) — основная ветка стабильной сборки.
-- [3.0.4.6](https://github.com/19th19th/LiveStore/tree/3.0.4.6) — следующая версия в разработке, не рекомендуется для рабочих магазинов.
+- [3.0.4.6](https://github.com/19th19th/LiveStore/tree/3.0.4.6) — текущая стабильная версия. Ветка [main](https://github.com/19th19th/LiveStore/tree/main) соответствует этой версии.
+- [3.0.4.7](https://github.com/19th19th/LiveStore/tree/3.0.4.7) — ветка разработки следующей версии.
+- [3.0.4.5](https://github.com/19th19th/LiveStore/tree/v3.0.4.5) — предыдущая стабильная версия.
 
 [История изменений](CHANGELOG.md)
 
 ## Системные требования
 
-- PHP 7.3–8.3. Для новых установок рекомендуется PHP 8.3; устаревшие версии PHP не следует использовать без необходимости.
+- PHP 7.3–8.4 включительно. Для новых магазинов рекомендуется PHP 8.4 после проверки совместимости шаблона и дополнений.
 - MySQL или MariaDB.
 - Apache с mod_rewrite или Nginx с настроенными rewrite-правилами.
-- Расширения PHP: curl, gd или imagick, mbstring, zip, openssl, mysqli.
+- Расширения PHP: mysqli, gd, curl, openssl, zlib, zip и mbstring.
 
 ## Установка
 
-1. Скачайте стабильную сборку с [официального сайта](https://liveopencart.ru/news_site/opencart/).
+1. Скачайте [архив ЛайвСтор 3.0.4.6](https://github.com/19th19th/LiveStore/archive/refs/heads/3.0.4.6.zip).
 2. Загрузите содержимое папки `upload` в корневой каталог сайта.
 3. Создайте базу данных и отдельного пользователя для неё.
 4. Откройте сайт в браузере и следуйте инструкциям установщика.
@@ -91,7 +91,7 @@
 
 - [Сообщить об ошибке или предложить улучшение](https://github.com/19th19th/LiveStore/issues)
 - [Pull Requests](https://github.com/19th19th/LiveStore/pulls)
-- Изменения для следующей версии направляйте в ветку `3.0.4.6`.
+- Изменения для следующей версии направляйте в ветку `3.0.4.7`.
 - При описании ошибки указывайте версию сборки, PHP, шаги воспроизведения и сообщения журнала ошибок.
 
 ---
