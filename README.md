@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/19th19th/LiveStore/tree/3.0.4.6"><img alt="Стабильная версия 3.0.4.6" src="https://img.shields.io/badge/Stable-3.0.4.6-58AE43"></a>
   <a href="https://github.com/19th19th/LiveStore/tree/3.0.4.7"><img alt="В разработке 3.0.4.7" src="https://img.shields.io/badge/Dev-3.0.4.7-orange"></a>
-  <img alt="PHP 7.3–8.4" src="https://img.shields.io/badge/PHP-7.3%20%E2%80%93%208.4-777BB3">
+  <img alt="PHP 7.3–8.3" src="https://img.shields.io/badge/PHP-7.3%20%E2%80%93%208.3-777BB3">
   <a href="https://github.com/19th19th/LiveStore/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/19th19th/LiveStore"></a>
   <a href="https://github.com/19th19th/LiveStore/network/members"><img alt="GitHub forks" src="https://img.shields.io/github/forks/19th19th/LiveStore"></a>
 </p>
@@ -62,7 +62,7 @@
 
 ## Системные требования
 
-- PHP 7.3–8.4 включительно. Для новых магазинов рекомендуется PHP 8.4 после проверки совместимости шаблона и дополнений.
+- PHP 7.3–8.3 включительно. Для новых магазинов рекомендуется PHP 8.3 после проверки совместимости шаблона и дополнений.
 - MySQL или MariaDB.
 - Apache с mod_rewrite или Nginx с настроенными rewrite-правилами.
 - Расширения PHP: mysqli, gd, curl, openssl, zlib, zip и mbstring.
