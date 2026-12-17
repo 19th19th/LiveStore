@@ -22,6 +22,10 @@ function getURLVar(key) {
 	}
 }
 
+if (localStorage.getItem('admin.column_left_collapsed') === '1') {
+	document.documentElement.classList.add('menu-compact');
+}
+
 $(() => {
 	//Form Submit for IE Browser
 	$('button[type=\'submit\']').on('click', function() {
@@ -68,6 +72,12 @@ $(() => {
 		e.preventDefault();
 		
 		$('#column-left').toggleClass('active');
+	});
+
+	$('#navigation').on('click', function() {
+		if (window.matchMedia('(min-width: 768px)').matches) {
+			localStorage.setItem('admin.column_left_collapsed', document.documentElement.classList.toggle('menu-compact') ? '1' : '0');
+		}
 	});
 
 	// Set last page opened on the menu

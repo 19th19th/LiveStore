@@ -90,6 +90,23 @@ a, a:focus, a:hover, a:visited{outline:none !important}
 #navigation {font-weight:700;text-transform:uppercase;padding:15px 15px 15px 15px;color:#fff;background:#19222E;display:block;}
 #navigation .fa{margin:0 5px 0 0;font-size:16px;}
 
+/* Compact menu */
+@media (min-width:768px) {
+    #navigation {cursor:pointer;white-space:nowrap}
+    #navigation .fa:before {content:"\f03b"}
+    #menu > li > a {white-space:nowrap}
+    #column-left {overflow-x:hidden}
+    html.menu-compact #column-left {width:50px;overflow:visible}
+    html.menu-compact #column-left + #content, html.menu-compact #column-left + #content + #footer {margin-left:50px}
+    html.menu-compact #navigation .fa:before {content:"\f03c"}
+    html.menu-compact #navigation, html.menu-compact #menu > li > a {font-size:0;line-height:20px}
+    html.menu-compact #navigation .fa, html.menu-compact #menu > li > a > i {vertical-align:top}
+    html.menu-compact #menu > li > ul {display:none;position:absolute;top:0;left:50px;width:210px;height:auto !important}
+    html.menu-compact #menu > li:hover > ul {display:block}
+    html.menu-compact #menu li li a {color:#b3cbdd}
+    html.menu-compact #menu li li a:hover {color:#fff}
+}
+
 /* Menu */
 #menu, #menu ul, #menu li {padding:0;margin:0;list-style:none}
 #menu {margin-bottom:25px}
