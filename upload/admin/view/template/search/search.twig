@@ -22,6 +22,12 @@
     }
 
     $('#oc-search-input').keyup(function(){
+        clearTimeout(window.ocSearchTimer);
+        var ocSearchInput = this;
+        window.ocSearchTimer = setTimeout(function(){ $(ocSearchInput).trigger('ocsearch'); }, 300);
+    });
+
+    $('#oc-search-input').on('ocsearch', function(){
         var option = $('#oc-search-option').val();
         var length = 2;
 
@@ -33,13 +39,17 @@
             return false;
         }
 
-        if($.support.leadingWhitespace == false) {
+        if (!$.trim(this.value)) {
             return false;
         }
 
         $('#loader-search').css('display', 'block');
 
-        $.ajax({
+        if (window.ocSearchXhr) {
+            window.ocSearchXhr.abort();
+        }
+
+        window.ocSearchXhr = $.ajax({
             type: 'get',
             url: 'index.php?route=search/search/search&user_token={{ user_token }}',		
 			data: $('#oc-search').serialize(),
