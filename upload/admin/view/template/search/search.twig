@@ -4,69 +4,80 @@
 			<a class="btn btn-default dropdown-toggle" data-toggle="dropdown" href="#"><i class="fa fa-search"></i><span class="caret"></span></a>
 			<ul class="dropdown-menu dropdown-menu-left alerts-dropdown">
 				<li class="dropdown-header">{{ text_search_options }}</li>
-				<li><a onclick="setOption('catalog', '{{ text_catalog_placeholder }}'); return false;"><i class="fa fa-book"></i><span>{{ text_catalog }}</span></a></li>
-				<li><a onclick="setOption('customers', '{{ text_customers_placeholder }}'); return false;"><i class="fa fa-group"></i><span>{{ text_customers }}</span></a></li>
-				<li><a onclick="setOption('orders', '{{ text_orders_placeholder }}'); return false;"><i class="fa fa-credit-card"></i><span>{{ text_orders }}</span></a></li>
+				{% if search_catalog %}
+					<li><a onclick="setOption('catalog', '{{ text_catalog_placeholder }}'); return false;"><i class="fa fa-book"></i><span>{{ text_catalog }}</span></a></li>
+				{% endif %}
+				{% if search_customers %}
+					<li><a onclick="setOption('customers', '{{ text_customers_placeholder }}'); return false;"><i class="fa fa-group"></i><span>{{ text_customers }}</span></a></li>
+				{% endif %}
+				{% if search_orders %}
+					<li><a onclick="setOption('orders', '{{ text_orders_placeholder }}'); return false;"><i class="fa fa-credit-card"></i><span>{{ text_orders }}</span></a></li>
+				{% endif %}
 			</ul>
 		</div>
-		<input id="oc-search-input" type="text" class="form-control" placeholder="{{ text_search_placeholder }}" name="query" autocomplete="off">
-		<input id="oc-search-option" type="hidden" name="search-option" value="catalog">
+		<input id="oc-search-input" type="text" class="form-control" placeholder="{{ search_placeholder }}" name="query" autocomplete="off">
+		<input id="oc-search-option" type="hidden" name="search-option" value="{{ search_option }}">
 		<div id="loader-search"><img src="view/image/loader-search.gif" alt=""></div>
 	</div>
 </form>
 <div id="oc-search-result"></div>
 <script>
+    var ocSearchTimer;
+    var ocSearchXhr;
+    var ocSearchVersion = 0;
+
     function setOption(option, text) {
         $('#oc-search-option').val(option);
         $('#oc-search-input').attr('placeholder', text);
+
+        ocSearch();
     }
 
-    $('#oc-search-input').keyup(function(){
-        clearTimeout(window.ocSearchTimer);
-        var ocSearchInput = this;
-        window.ocSearchTimer = setTimeout(function(){ $(ocSearchInput).trigger('ocsearch'); }, 300);
-    });
+    function ocSearch() {
+        var version = ++ocSearchVersion;
 
-    $('#oc-search-input').on('ocsearch', function(){
+        clearTimeout(ocSearchTimer);
+
+        if (ocSearchXhr) {
+            ocSearchXhr.abort();
+            ocSearchXhr = null;
+        }
+
+        $('#oc-search-result').hide().empty();
+        $('#loader-search').hide();
+
         var option = $('#oc-search-option').val();
-        var length = 2;
+        var query = $.trim($('#oc-search-input').val());
+        var length = option == 'orders' ? 1 : 2;
 
-        if(option == 'orders') {
-            length = 1;
+        if (query.length < length) {
+            return;
         }
 
-        if(this.value.length < length) {
-            return false;
-        }
+        ocSearchTimer = setTimeout(function() {
+            $('#loader-search').show();
 
-        if (!$.trim(this.value)) {
-            return false;
-        }
-
-        $('#loader-search').css('display', 'block');
-
-        if (window.ocSearchXhr) {
-            window.ocSearchXhr.abort();
-        }
-
-        window.ocSearchXhr = $.ajax({
-            type: 'get',
-            url: 'index.php?route=search/search/search&user_token={{ user_token }}',		
-			data: $('#oc-search').serialize(),
-            dataType: 'json',
-            success:function(json){
-                $('#oc-search-result').css('display', 'block');
-                $('#loader-search').css('display', 'none');
-
-                if(json['error']) {
-                    $('#oc-search-result').html(json['error'])
-                    return;
+            ocSearchXhr = $.ajax({
+                type: 'get',
+                url: 'index.php?route=search/search/search&user_token={{ user_token }}',
+                data: {query: query, 'search-option': option},
+                dataType: 'json',
+                success: function(json) {
+                    if (version == ocSearchVersion && json && json['result']) {
+                        $('#oc-search-result').html(json['result']).show();
+                    }
+                },
+                complete: function() {
+                    if (version == ocSearchVersion) {
+                        $('#loader-search').hide();
+                        ocSearchXhr = null;
+                    }
                 }
+            });
+        }, 300);
+    }
 
-                $('#oc-search-result').html(json['result'])
-            }
-        });
-    });
+    $('#oc-search-input').on('input', ocSearch);
 
     $(document).mouseup(function (e) {
         var container = $('#oc-search-result');
