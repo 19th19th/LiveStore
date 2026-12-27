@@ -8,7 +8,7 @@ class ModelSearchSearch extends Model {
         $sql .= " FROM " . DB_PREFIX . "product p";
         $sql .= " LEFT JOIN " . DB_PREFIX . "product_description pd ON (p.product_id = pd.product_id)";
         $sql .= " WHERE pd.language_id = '" . (int)$this->config->get('config_language_id') . "'";
-        $sql .= " AND pd.name LIKE '%" . $this->db->escape($data['query']) . "%' OR p.model LIKE '" . $this->db->escape($data['query']) . "%' OR p.sku LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " AND (pd.name LIKE '%" . $this->db->escape($data['query']) . "%' OR p.model LIKE '" . $this->db->escape($data['query']) . "%' OR p.sku LIKE '" . $this->db->escape($data['query']) . "%')";
         $sql .= " GROUP BY p.product_id";
         $sql .= " ORDER BY pd.name ASC";
         $sql .= " LIMIT 5";
@@ -42,7 +42,6 @@ class ModelSearchSearch extends Model {
     public function getManufacturers($data = []) {
         $sql = "SELECT DISTINCT m.manufacturer_id, m.name, m.image";
         $sql .= " FROM " . DB_PREFIX . "manufacturer m";
-        $sql .= " LEFT JOIN " . DB_PREFIX . "manufacturer_description md ON (m.manufacturer_id = m.manufacturer_id)";
         $sql .= " WHERE m.name LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " ORDER BY m.name ASC";
         $sql .= " LIMIT 5";
@@ -55,9 +54,11 @@ class ModelSearchSearch extends Model {
     public function getCustomers($data = []) {
         $sql = "SELECT customer_id, email, CONCAT(c.firstname, ' ', c.lastname) AS name";
         $sql .= " FROM " . DB_PREFIX . "customer c";
-        $sql .= " WHERE c.firstname LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " WHERE TRIM(c.firstname) LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " OR c.email LIKE '" . $this->db->escape($data['query']) . "%'";
-        $sql .= " OR c.lastname LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " OR TRIM(c.lastname) LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " OR CONCAT(TRIM(c.firstname), ' ', TRIM(c.lastname)) LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " OR c.telephone LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " ORDER BY name ASC";
         $sql .= " LIMIT 5";
 
@@ -70,12 +71,14 @@ class ModelSearchSearch extends Model {
         $sql = "SELECT o.order_id, CONCAT(o.firstname, ' ', o.lastname) AS customer, o.total, o.currency_code, o.currency_value, o.date_added, o.email";
         $sql .= " FROM `" . DB_PREFIX . "order` o";
         $sql .= " WHERE o.order_status_id > '0'";
-        $sql .= " AND (o.order_id = '" . (int)$this->db->escape($data['query']) . "'";
-        $sql .= " OR o.firstname LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " AND (o.order_id = '" . (int)$data['query'] . "'";
+        $sql .= " OR TRIM(o.firstname) LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " OR o.email LIKE '" . $this->db->escape($data['query']) . "%'";
-        $sql .= " OR o.lastname LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " OR TRIM(o.lastname) LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " OR CONCAT(TRIM(o.firstname), ' ', TRIM(o.lastname)) LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " OR o.telephone LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " OR CONCAT(o.invoice_prefix, o.invoice_no) LIKE '" . $this->db->escape($data['query']) . "%')";
-        $sql .= " ORDER BY o.order_id ASC";
+        $sql .= " ORDER BY o.order_id DESC";
         $sql .= " LIMIT 5";
 
         $query = $this->db->query($sql);

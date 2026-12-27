@@ -17,6 +17,8 @@ class ControllerSearchSearch extends Controller {
 		$this->load->model('tool/image');
 		$this->load->model('search/search');
 
+		$json = array('result' => '');
+
         $data['user_token'] = $this->session->data['user_token'];
 
         if (!empty($this->request->get['query'])) {
