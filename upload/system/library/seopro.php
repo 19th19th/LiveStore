@@ -26,7 +26,6 @@ class SeoPro {
 	private $valide_get_param;
 
 	public function __construct($registry) {
-		$this->detectAjax();
 		$this->registry = $registry;
 		$this->config = $registry->get('config');
 
@@ -40,6 +39,7 @@ class SeoPro {
 		$this->url = $registry->get('url');
 		$this->db = $registry->get('db');
 		$this->cache = $registry->get('cache');
+		$this->detectAjax();
 		$this->detectPostfix();
 		$this->detectLanguage();
 		$this->initHelpers();
@@ -555,7 +555,7 @@ class SeoPro {
 		} else {
 			$keyword = '';
 		}
-
+		
 		if ($keyword || $this->request->server['REQUEST_URI'] == '/') {
 			$query = $this->db->query("SELECT language_id FROM " . DB_PREFIX . "seo_url WHERE keyword = '" . $this->db->escape(trim($keyword)) . "' AND store_id = '" . (int)$this->config->get('config_store_id') . "' LIMIT 1");
 	  
@@ -572,7 +572,7 @@ class SeoPro {
 		}
 
 		if (isset($this->session->data['language'])) {
-			$query = $this->db->query("SELECT language_id FROM " . DB_PREFIX . "language WHERE code = '" . (int)$this->session->data['language'] . "' AND status = '1' LIMIT 1");
+			$query = $this->db->query("SELECT language_id FROM " . DB_PREFIX . "language WHERE code = '" . $this->db->escape($this->session->data['language']) . "' AND status = '1' LIMIT 1");
 
 			if ($query->num_rows) {
 				$active_language_id = (int)$query->row['language_id'];
