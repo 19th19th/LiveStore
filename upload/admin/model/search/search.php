@@ -68,17 +68,30 @@ class ModelSearchSearch extends Model {
     }
 
     public function getOrders($data = []) {
+        $order_id = ctype_digit($data['query']) ? (int)$data['query'] : 0;
+
         $sql = "SELECT o.order_id, CONCAT(o.firstname, ' ', o.lastname) AS customer, o.total, o.currency_code, o.currency_value, o.date_added, o.email";
         $sql .= " FROM `" . DB_PREFIX . "order` o";
         $sql .= " WHERE o.order_status_id > '0'";
-        $sql .= " AND (o.order_id = '" . (int)$data['query'] . "'";
-        $sql .= " OR TRIM(o.firstname) LIKE '" . $this->db->escape($data['query']) . "%'";
+        $sql .= " AND (";
+
+        if ($order_id > 0) {
+            $sql .= "o.order_id = '" . $order_id . "' OR ";
+        }
+
+        $sql .= "TRIM(o.firstname) LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " OR o.email LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " OR TRIM(o.lastname) LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " OR CONCAT(TRIM(o.firstname), ' ', TRIM(o.lastname)) LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " OR o.telephone LIKE '" . $this->db->escape($data['query']) . "%'";
         $sql .= " OR CONCAT(o.invoice_prefix, o.invoice_no) LIKE '" . $this->db->escape($data['query']) . "%')";
-        $sql .= " ORDER BY o.order_id DESC";
+
+        if ($order_id > 0) {
+            $sql .= " ORDER BY (o.order_id = '" . $order_id . "') DESC, o.order_id DESC";
+        } else {
+            $sql .= " ORDER BY o.order_id DESC";
+        }
+
         $sql .= " LIMIT 5";
 
         $query = $this->db->query($sql);
