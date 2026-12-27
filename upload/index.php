@@ -1,6 +1,6 @@
 <?php
 // Version
-define('VERSION', '3.0.4.6');
+define('VERSION', '3.0.4.7');
 define('IS_LIVESTORE', true);
 
 // Configuration
