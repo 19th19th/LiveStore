@@ -50,8 +50,11 @@ class ControllerExtensionCaptchaBasic extends Controller {
 		header('Content-type: image/jpeg');
 
 		imagejpeg($image);
-
-		imagedestroy($image);
+		
+		if (PHP_VERSION_ID < 80000) {
+			imagedestroy($image);
+		}
+		
 		exit();
 	}
 }
