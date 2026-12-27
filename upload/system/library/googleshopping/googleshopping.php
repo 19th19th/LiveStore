@@ -1881,7 +1881,9 @@ class Googleshopping extends Library {
         curl_setopt_array($ch, $curl_options);
         $result = curl_exec($ch);
         $info = curl_getinfo($ch);
-        curl_close($ch);
+        if (PHP_VERSION_ID < 80000) {
+			curl_close($ch);
+		}
 
         $this->debugLog("RESPONSE: " . $result);
 

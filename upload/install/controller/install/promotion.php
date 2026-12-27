@@ -18,7 +18,9 @@ class ControllerInstallPromotion extends Controller {
 			$response = '';
 		}
 
-		curl_close($curl);
+		if (PHP_VERSION_ID < 80000) {
+			curl_close($curl);
+		}
 
 		return $response;
 	}
