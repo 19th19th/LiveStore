@@ -3,88 +3,122 @@
 // *	@license	GNU General Public License version 3; see LICENSE.txt
 
 class ControllerSearchSearch extends Controller {
-	public function index() {	
+	public function index() {
 		$this->load->language('search/search');
-        		
+
 		$data['user_token'] = $this->session->data['user_token'];
-		
+
+		$data['search_catalog'] = $this->user->hasPermission('access', 'catalog/product') || $this->user->hasPermission('access', 'catalog/category') || $this->user->hasPermission('access', 'catalog/manufacturer');
+		$data['search_customers'] = $this->user->hasPermission('access', 'customer/customer');
+		$data['search_orders'] = $this->user->hasPermission('access', 'sale/order');
+
+		if ($data['search_catalog']) {
+			$data['search_option'] = 'catalog';
+			$data['search_placeholder'] = $this->language->get('text_search_placeholder');
+		} elseif ($data['search_customers']) {
+			$data['search_option'] = 'customers';
+			$data['search_placeholder'] = $this->language->get('text_customers_placeholder');
+		} elseif ($data['search_orders']) {
+			$data['search_option'] = 'orders';
+			$data['search_placeholder'] = $this->language->get('text_orders_placeholder');
+		} else {
+			return '';
+		}
+
 		return $this->load->view('search/search', $data);
 	}
 
     public function search() {
         $this->load->language('search/search');
-		
-		$this->load->model('tool/image');
-		$this->load->model('search/search');
 
-		$json = array('result' => '');
+        $json = array('result' => '');
 
-        $data['user_token'] = $this->session->data['user_token'];
+        $this->response->addHeader('Content-Type: application/json');
 
-        if (!empty($this->request->get['query'])) {
-            $_data['query'] = $this->request->get['query'];
-        } else {
-            $json['error'] = $this->language->get('text_empty_query');
-        }
+        $search_option = isset($this->request->get['search-option']) ? $this->request->get['search-option'] : 'catalog';
 
-        if (!empty($this->request->get['search-option'])) {
-            $search_option = $this->request->get['search-option'];
-        } else {
-            $search_option = 'catalog';
-        }
-
-        if (!empty($json['error'])) {
+        if (!$this->user->hasPermission('access', 'search/search') || !in_array($search_option, array('catalog', 'customers', 'orders'), true) || !isset($this->request->get['query']) || !is_string($this->request->get['query'])) {
             $this->response->setOutput(json_encode($json));
+
             return;
         }
 
-        $data['no_image'] = $this->model_tool_image->resize('no_image.png', 30, 30);
-        
+        $_data['query'] = trim($this->request->get['query']);
+
+        if (utf8_strlen($_data['query']) < ($search_option == 'orders' ? 1 : 2)) {
+            $this->response->setOutput(json_encode($json));
+
+            return;
+        }
+
+        $this->load->model('tool/image');
+        $this->load->model('search/search');
+
+        $data['user_token'] = $this->session->data['user_token'];
+
         switch ($search_option) {
             case 'catalog':
-                // Get products
-                $data['products'] = $this->model_search_search->getProducts($_data);
+                $data['search_products'] = $this->user->hasPermission('access', 'catalog/product');
 
-                foreach ($data['products'] as $key => $product) {
-                    if (!empty($product['image'])) {
-                        $data['products'][$key]['image'] = $this->model_tool_image->resize($product['image'], 30, 30);
-                    } else {
-                        $data['products'][$key]['image'] = $this->model_tool_image->resize('no_image.png', 30, 30);
+                if ($data['search_products']) {
+                    // Get products
+                    $data['products'] = $this->model_search_search->getProducts($_data);
+
+                    foreach ($data['products'] as $key => $product) {
+                        if (!empty($product['image'])) {
+                            $data['products'][$key]['image'] = $this->model_tool_image->resize($product['image'], 30, 30);
+                        } else {
+                            $data['products'][$key]['image'] = $this->model_tool_image->resize('no_image.png', 30, 30);
+                        }
+
+                        $data['products'][$key]['url'] = $this->url->link('catalog/product/edit', 'user_token=' . $this->session->data['user_token'] . '&product_id=' . $product['product_id'], true);
                     }
-
-                    $data['products'][$key]['url'] = $this->url->link('catalog/product/edit', 'user_token=' . $this->session->data['user_token'] . '&product_id=' . $product['product_id'], true);
                 }
 
-                // Get categories
-                $data['categories'] = $this->model_search_search->getCategories($_data);
+                $data['search_categories'] = $this->user->hasPermission('access', 'catalog/category');
 
-                foreach ($data['categories'] as $key => $category) {
-                    if (!empty($category['image'])) {
-                        $data['categories'][$key]['image'] = $this->model_tool_image->resize($category['image'], 30, 30);
-                    } else {
-                        $data['categories'][$key]['image'] = $this->model_tool_image->resize('no_image.png', 30, 30);
+                if ($data['search_categories']) {
+                    // Get categories
+                    $data['categories'] = $this->model_search_search->getCategories($_data);
+
+                    foreach ($data['categories'] as $key => $category) {
+                        if (!empty($category['image'])) {
+                            $data['categories'][$key]['image'] = $this->model_tool_image->resize($category['image'], 30, 30);
+                        } else {
+                            $data['categories'][$key]['image'] = $this->model_tool_image->resize('no_image.png', 30, 30);
+                        }
+
+                        $data['categories'][$key]['url'] = $this->url->link('catalog/category/edit', 'user_token=' . $this->session->data['user_token'] . '&category_id=' . $category['category_id'], true);
                     }
-
-                    $data['categories'][$key]['url'] = $this->url->link('catalog/category/edit', 'user_token=' . $this->session->data['user_token'] . '&category_id=' . $category['category_id'], true);
-                }
-				
-                // Get manufacturers
-                $data['manufacturers'] = $this->model_search_search->getManufacturers($_data);
-
-                foreach ($data['manufacturers'] as $key => $manufacturer) {
-                    if (!empty($manufacturer['image'])) {
-                        $data['manufacturers'][$key]['image'] = $this->model_tool_image->resize($manufacturer['image'], 30, 30);
-                    } else {
-                        $data['manufacturers'][$key]['image'] = $this->model_tool_image->resize('no_image.png', 30, 30);
-                    }
-
-                    $data['manufacturers'][$key]['url'] = $this->url->link('catalog/manufacturer/edit', 'user_token=' . $this->session->data['user_token'] . '&manufacturer_id=' . $manufacturer['manufacturer_id'], true);
                 }
 
-                $json['result'] = $this->load->view('search/catalog_result', $data);
+                $data['search_manufacturers'] = $this->user->hasPermission('access', 'catalog/manufacturer');
+
+                if ($data['search_manufacturers']) {
+                    // Get manufacturers
+                    $data['manufacturers'] = $this->model_search_search->getManufacturers($_data);
+
+                    foreach ($data['manufacturers'] as $key => $manufacturer) {
+                        if (!empty($manufacturer['image'])) {
+                            $data['manufacturers'][$key]['image'] = $this->model_tool_image->resize($manufacturer['image'], 30, 30);
+                        } else {
+                            $data['manufacturers'][$key]['image'] = $this->model_tool_image->resize('no_image.png', 30, 30);
+                        }
+
+                        $data['manufacturers'][$key]['url'] = $this->url->link('catalog/manufacturer/edit', 'user_token=' . $this->session->data['user_token'] . '&manufacturer_id=' . $manufacturer['manufacturer_id'], true);
+                    }
+                }
+
+                if ($data['search_products'] || $data['search_categories'] || $data['search_manufacturers']) {
+                    $json['result'] = $this->load->view('search/catalog_result', $data);
+                }
 
                 break;
             case 'customers':
+                if (!$this->user->hasPermission('access', 'customer/customer')) {
+                    break;
+                }
+
                 $data['customers'] = $this->model_search_search->getCustomers($_data);
 
                 foreach ($data['customers'] as $key => $customer) {
@@ -95,6 +129,10 @@ class ControllerSearchSearch extends Controller {
 					
                 break;
             case 'orders':
+                if (!$this->user->hasPermission('access', 'sale/order')) {
+                    break;
+                }
+
                 $data['orders'] = $this->model_search_search->getOrders($_data);
 
                 foreach ($data['orders'] as $key => $order) {
@@ -107,7 +145,6 @@ class ControllerSearchSearch extends Controller {
                 break;
         }
 		
-		$this->response->addHeader('Content-Type: application/json');
         $this->response->setOutput(json_encode($json));
     }
 }
