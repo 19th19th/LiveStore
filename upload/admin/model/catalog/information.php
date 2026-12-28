@@ -37,6 +37,10 @@ class ModelCatalogInformation extends Model {
 
 		$this->cache->delete('information');
 
+		if ($this->config->get('config_seo_pro')) {
+			$this->cache->delete('seopro');
+		}
+
 		return $information_id;
 	}
 
@@ -78,6 +82,10 @@ class ModelCatalogInformation extends Model {
 		}
 
 		$this->cache->delete('information');
+
+		if ($this->config->get('config_seo_pro')) {
+			$this->cache->delete('seopro');
+		}
 	}
 	
 	public function editInformationStatus($information_id, $status) {
@@ -94,6 +102,10 @@ class ModelCatalogInformation extends Model {
 		$this->db->query("DELETE FROM `" . DB_PREFIX . "seo_url` WHERE query = 'information_id=" . (int)$information_id . "'");
 
 		$this->cache->delete('information');
+
+		if ($this->config->get('config_seo_pro')) {
+			$this->cache->delete('seopro');
+		}
 	}
 
 	public function getInformation($information_id) {
