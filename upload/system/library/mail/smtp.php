@@ -91,7 +91,7 @@ class Smtp extends \stdClass {
 			return $this->error('SMTP error: ' . $errstr . ' (' . $errno . ')');
 		} else {
 			if (substr(PHP_OS, 0, 3) != 'WIN') {
-				socket_set_timeout($handle, $this->smtp_timeout, 0);
+				stream_set_timeout($handle, $this->smtp_timeout, 0);
 			}
 
 			while ($line = fgets($handle, 515)) {
