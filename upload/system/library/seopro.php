@@ -23,10 +23,10 @@ class SeoPro {
 	private $keywords = [];
 	private $queries = [];
 	private $product_categories = [];
+	private $cache_changed = [];
 	private $valide_get_param;
 
 	public function __construct($registry) {
-		$this->detectAjax();
 		$this->registry = $registry;
 		$this->config = $registry->get('config');
 
@@ -40,6 +40,7 @@ class SeoPro {
 		$this->url = $registry->get('url');
 		$this->db = $registry->get('db');
 		$this->cache = $registry->get('cache');
+		$this->detectAjax();
 		$this->detectPostfix();
 		$this->detectLanguage();
 		$this->initHelpers();
@@ -378,11 +379,18 @@ class SeoPro {
 				$path = $this->getPath($categories, $category_id);
 				$this->cat_tree[$category_id]['path'] = $path;
 			}
+
+			$this->cache_changed['cat_tree'] = true;
 		}
 
 		if ($this->config->get('config_seo_url_cache')) {
 			$this->keywords = $this->cache->get('seopro.keywords');
 			$this->queries = $this->cache->get('seopro.queries');
+			$this->product_categories = $this->cache->get('seopro.product_categories');
+
+			if (!is_array($this->product_categories)) {
+				$this->product_categories = [];
+			}
 
 			if (!$this->keywords || !is_array($this->keywords)) {
 				$this->keywords = [];
@@ -407,6 +415,9 @@ class SeoPro {
 						$this->keywords[$row['query']][$row['store_id']][$row['language_id']] = $row['keyword'];
 						$this->queries[$row['keyword']][$row['store_id']][$row['language_id']] = $row['query'];
 					}
+
+					$this->cache_changed['keywords'] = true;
+					$this->cache_changed['queries'] = true;
 				}
 			}
 		}
@@ -555,7 +566,7 @@ class SeoPro {
 		} else {
 			$keyword = '';
 		}
-
+		
 		if ($keyword || $this->request->server['REQUEST_URI'] == '/') {
 			$query = $this->db->query("SELECT language_id FROM " . DB_PREFIX . "seo_url WHERE keyword = '" . $this->db->escape(trim($keyword)) . "' AND store_id = '" . (int)$this->config->get('config_store_id') . "' LIMIT 1");
 	  
@@ -572,7 +583,7 @@ class SeoPro {
 		}
 
 		if (isset($this->session->data['language'])) {
-			$query = $this->db->query("SELECT language_id FROM " . DB_PREFIX . "language WHERE code = '" . (int)$this->session->data['language'] . "' AND status = '1' LIMIT 1");
+			$query = $this->db->query("SELECT language_id FROM " . DB_PREFIX . "language WHERE code = '" . $this->db->escape($this->session->data['language']) . "' AND status = '1' LIMIT 1");
 
 			if ($query->num_rows) {
 				$active_language_id = (int)$query->row['language_id'];
@@ -589,14 +600,14 @@ class SeoPro {
 	}
 
 	private function getCategoryByProduct($product_id) {
-		if ((int)$product_id < 1) {
+		$product_id = (int)$product_id;
+
+		if ($product_id < 1) {
 			return;
 		}
 
 		if ($this->config->get('config_seo_url_cache')) {
-			$this->product_categories = $this->cache->get('seopro.product_categories');
-			
-			if(isset($this->product_categories[$product_id])) {
+			if (array_key_exists($product_id, $this->product_categories)) {
 				return $this->product_categories[$product_id];
 			}
 		}
@@ -605,11 +616,8 @@ class SeoPro {
 		$category_id = $this->getPathByCategory($query->num_rows ? (int)$query->row['category_id'] : 0);
 
 		if ($this->config->get('config_seo_url_cache')) {
-			if (!is_array($this->product_categories)) {
-				$this->product_categories = [];
-			}
-
 			$this->product_categories[$product_id] = $category_id;
+			$this->cache_changed['product_categories'] = true;
 		}
 
 		return $category_id;
@@ -718,10 +726,11 @@ class SeoPro {
 		}
 
 		if ($this->config->get('config_seo_url_cache')){
-			$this->cache->set('seopro.keywords', $this->keywords);
-			$this->cache->set('seopro.queries', $this->queries);
-			$this->cache->set('seopro.cat_tree', $this->cat_tree);
-			$this->cache->set('seopro.product_categories', $this->product_categories);
+			foreach (array_keys($this->cache_changed) as $name) {
+				if ($this->$name) {
+					$this->cache->set('seopro.' . $name, $this->$name);
+				}
+			}
 		}
 	}
 }
