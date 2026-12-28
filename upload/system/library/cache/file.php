@@ -5,6 +5,46 @@ class File {
 
 	public function __construct($expire = 3600) {
 		$this->expire = $expire;
+	}
+
+	public function get($key) {
+		$file = $this->getFile($key);
+
+		if (is_file($file) && @filemtime($file) > time()) {
+			return json_decode(@file_get_contents($file), true);
+		}
+
+		return false;
+	}
+
+	public function set($key, $value) {
+		$file = $this->getFile($key);
+
+		@unlink($file);
+
+		if (@file_put_contents($file, json_encode($value), LOCK_EX)) {
+			@touch($file, time() + $this->expire);
+		}
+	}
+
+	public function delete($key) {
+		if ($key == '*') {
+			$files = glob(DIR_CACHE . 'cache.*');
+		} else {
+			$files = glob(DIR_CACHE . 'cache.' . $this->clean($key) . '.*');
+		}
+
+		if ($files) {
+			foreach ($files as $file) {
+				@unlink($file);
+			}
+		}
+	}
+
+	public function __destruct() {
+		if (mt_rand(1, 100) != 1) {
+			return;
+		}
 
 		$files = glob(DIR_CACHE . 'cache.*');
 
@@ -12,89 +52,22 @@ class File {
 			foreach ($files as $file) {
 				$time = substr(strrchr($file, '.'), 1);
 
+				if ($time === '0') {
+					$time = @filemtime($file);
+				}
+
 				if ($time < time()) {
-					if (file_exists($file)) {
-						@unlink($file);
-					}
-				}
-			}
-		}
-	}
-
-	public function get($key) {
-		$files = glob(DIR_CACHE . 'cache.' . preg_replace('/[^A-Z0-9\._-]/i', '', $key) . '.*');
-
-		if ($files) {
-			if (file_exists($files[0])) {
-				try {
-					$handle = @fopen($files[0], 'r');
-
-					if ( $handle === false ) {
-						return false;
-					}
-
-					if ( flock($handle, LOCK_SH) ) {
-						$size = @filesize($files[0]);
-
-						if ($size === false) {
-							flock($handle, LOCK_UN);
-							fclose($handle);
-							return false;
-						}
-
-						if ($size > 0) {
-							$data = fread($handle, $size);
-						} else {
-							$data = '';
-						}
-
-						flock($handle, LOCK_UN);
-
-						fclose($handle);
-
-						return json_decode($data, true);
-					}
-				} catch (Exception $e) {
-					return false;
-				}
-			}
-		}
-
-		return false;
-	}
-
-	public function set($key, $value) {
-		$this->delete($key);
-
-		$file = DIR_CACHE . 'cache.' . preg_replace('/[^A-Z0-9\._-]/i', '', $key) . '.' . (time() + $this->expire);
-
-		$handle = fopen($file, 'w');
-
-		flock($handle, LOCK_EX);
-
-		fwrite($handle, json_encode($value));
-
-		fflush($handle);
-
-		flock($handle, LOCK_UN);
-
-		fclose($handle);
-	}
-
-	public function delete($key) {
-		if ($key == '*') {
-			$files = glob(DIR_CACHE . 'cache.*.*');
-		} else {
-			$files = glob(DIR_CACHE . 'cache.' . preg_replace('/[^A-Z0-9\._-]/i', '', $key) . '.*');
-		}
-
-		if ($files) {
-			foreach ($files as $file) {
-				if (file_exists($file)) {
 					@unlink($file);
 				}
 			}
 		}
 	}
-}
 
+	private function clean($key) {
+		return preg_replace('/[^A-Z0-9\._-]/i', '', $key);
+	}
+
+	private function getFile($key) {
+		return DIR_CACHE . 'cache.' . $this->clean($key) . '.0';
+	}
+}
