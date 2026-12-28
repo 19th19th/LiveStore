@@ -45,7 +45,10 @@ class ControllerExtensionCaptchaYandex extends Controller {
 
 		$response = curl_exec($ch);
 		$httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-		curl_close($ch);
+		
+		if (PHP_VERSION_ID < 80000) {
+			curl_close($ch);
+		}
 
 		if ($httpcode !== 200 || !$response) {
 			return $this->language->get('error_captcha');

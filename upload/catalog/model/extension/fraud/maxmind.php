@@ -53,7 +53,9 @@ class ModelExtensionFraudMaxMind extends Model {
 
 			$response = curl_exec($curl);
 
-			curl_close($curl);
+			if (PHP_VERSION_ID < 80000) {
+				curl_close($curl);
+			}
 
 			$risk_score = 0;
 
